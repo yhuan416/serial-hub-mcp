@@ -118,6 +118,109 @@ docker run -d --name serial-hub-mcp --restart unless-stopped \
 `--add-host=host.docker.internal:host-gateway`，`remotes.json` 里写
 `tcp://host.docker.internal:7000`。跨机则写实际 IP。
 
+## 用 compose 部署 MCP 中心（0.4.0 实测）
+
+`docker/docker-compose.mcp.yml` 是现成的编排：MCP 中心 + 可选的同机 `serial-hub-server`
+（`--profile local`）。下面这套流程在 2026-11-29 用 0.4.0 完整跑通过（x86_64 / Docker 29.8）。
+
+### 1. 准备目录与配置
+
+```bash
+sudo mkdir -p /var/lib/serial-hub-mcp/{config,data}
+sudo chown -R 1000:1000 /var/lib/serial-hub-mcp
+sudo cp docker/serial-hub-mcp.env.example /var/lib/serial-hub-mcp/config/mcp.env
+sudo cp docker/remotes.json.example     /var/lib/serial-hub-mcp/config/remotes.json
+sudo chmod 600 /var/lib/serial-hub-mcp/config/mcp.env   # 改成真实 token
+```
+
+`/data` 是容器内 `node` 用户（uid 1000）要写的目录；权限不对会启动即失败。
+
+### 2. 构建镜像
+
+```bash
+docker build -f docker/serial-hub-mcp.Dockerfile -t serial-hub-mcp:0.4.0 .
+# 同机部署 hub-server 时再构建这个
+docker build -f docker/serial-hub-server.Dockerfile -t serial-hub-server:0.4.0 .
+```
+
+实测：MCP 镜像 **约 11 秒**（依赖都命中预编译包）；hub-server 镜像 **约 7 分 30 秒**
+（serialport 相关依赖要现场编译，不是 MCP 侧的问题）。
+
+> 如果 MCP 镜像构建时看到 Dockerfile 里 `apt-get install python3 make g++` 那段被执行，
+> 说明有依赖没命中原生预编译包，构建会从十几秒变成二十多分钟。0.4.0 把 `better-sqlite3`
+> 固定在 12.11 就是为了避开这个（13.x 没有对应平台的预编译包）。
+
+### 3. 启动
+
+```bash
+docker compose -f docker/docker-compose.mcp.yml up -d
+docker compose -f docker/docker-compose.mcp.yml ps      # 等 STATUS 变成 healthy
+```
+
+只需要中心、不需要同机 hub 时不要加 `--profile local`。
+
+### 4. 验收
+
+```bash
+curl -s localhost:8787/health
+# {"ok":true,"service":"serial-hub-mcp","version":"0.4.0","transport":"http"}
+
+curl -s localhost:8787/info | head -c 200
+# {"contract":"info/1","service":"serial-hub-mcp","version":"0.4.0",...}
+
+curl -s -o /dev/null -w '%{http_code}\n' 'localhost:8787/info?format=html'   # 200
+```
+
+不带 token 访问 `/mcp` 应该是 `401`；带 token 做一次 initialize / tools/list 冒烟：
+
+```bash
+TOKEN=$(sudo grep -oP '(?<=SERIAL_HUB_MCP_HTTP_TOKEN=).*' /var/lib/serial-hub-mcp/config/mcp.env)
+curl -s -X POST localhost:8787/mcp \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+
+预期：20 个工具，`service_info` 在列表里，每个工具的四个 annotation 都是布尔。
+再调一次 `tools/call` → `list_ports`，应返回 `isError:false`、信封 `ok:true`（带 `durationMs`）。
+
+### 5. 重启与持久化
+
+```bash
+docker compose -f docker/docker-compose.mcp.yml restart
+# 重启后 /health 仍 200；/data 下的 store/logs/dumps 保留
+```
+
+正在打开的串口会话会断（连接在进程内存里），日志和游标在 `/data`，重开后从游标续上。
+
+### 6. 下线
+
+```bash
+docker compose -f docker/docker-compose.mcp.yml down
+```
+
+### 常见坑
+
+- **Docker Hub 不可达时构建失败**：`registry-1.docker.io` 解析异常会报 `i/o timeout`。
+  从可达的镜像站拉基础镜像再打本地 tag，然后用 `--pull=false` 构建：
+
+  ```bash
+  docker pull docker.m.daocloud.io/library/node:22-trixie-slim
+  docker tag  docker.m.daocloud.io/library/node:22-trixie-slim node:22-trixie-slim
+  docker build --pull=false -f docker/serial-hub-mcp.Dockerfile -t serial-hub-mcp:0.4.0 .
+  ```
+
+  hub-server 对应 `node:24-trixie-slim`。
+
+- **非回环 + 无 token 拒绝启动**：镜像默认绑 `0.0.0.0`，必须给
+  `SERIAL_HUB_MCP_HTTP_TOKEN`，或显式 `SERIAL_HUB_MCP_HTTP_ALLOW_ANONYMOUS=1`。
+- **healthcheck 的 `Host`**：镜像里的健康检查请求带 `Host: localhost`。绑 `0.0.0.0` 时
+  kit 不生成默认 Host 白名单，所以能过；如果改成绑 loopback 并启用了白名单，
+  健康检查的 Host 也必须在白名单里。
+- **没有 sudo 时**：把上面 `/var/lib/serial-hub-mcp` 换成任意可写目录（例如
+  `/tmp/sh-deploy`），用 `sed` 替换 compose 里的路径即可，其余完全等价。
+
 ## Docker：x86 serial-hub-server
 
 ```bash
