@@ -4,8 +4,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createHttpServer } from "../src/sdk/http.js";
-import { buildServiceInfo } from "../src/sdk/service-info.js";
+import { createHttpServer as createHttpServerHandle } from "@yhuan416/mcp-kit/http";
+// kit 的 createHttpServer 返回 { server, close }；测试沿用旧用法，直接拿 http.Server。
+const createHttpServer = (options) => createHttpServerHandle(options).server;
+import { buildServiceInfo } from "@yhuan416/mcp-kit/info";
 import { buildMcpInfo } from "../src/info.js";
 
 async function listen(server) {
@@ -22,7 +24,7 @@ function makeServer(ctx) {
       throw new Error("MCP transport 不参与本测试");
     },
     path: "/mcp",
-    token: "http-secret-token",
+    auth: { token: "http-secret-token" },
     info: (req) =>
       buildServiceInfo({
         service: "serial-hub-mcp",
@@ -120,11 +122,11 @@ test("MCP /info：?format=html / Accept 返回可读页", async (t) => {
   const html = await fetch(`http://127.0.0.1:${port}/info?format=html`);
   assert.match(html.headers.get("content-type"), /text\/html/);
   const body = await html.text();
-  for (const section of ["部署", "存储", "限制", "端点", "接入步骤"]) {
+  for (const section of ["Deployment", "Storage", "Limits", "Endpoints", "Integration"]) {
     assert.ok(body.includes(section), `缺少段落 ${section}`);
   }
-  assert.ok(body.includes("存储模式"));
-  assert.ok(body.includes("日志"));
+  assert.ok(body.includes("Mode"));
+  assert.ok(body.includes("legacy"));
 
   const byAccept = await fetch(`http://127.0.0.1:${port}/info`, {
     headers: { Accept: "text/html,application/xhtml+xml" },

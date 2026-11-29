@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import { connTools } from "../src/tools/conn.js";
-import { invokeTool } from "../src/sdk/tool.js";
+import { invokeTool } from "@yhuan416/mcp-kit";
 
 const OPENS_FILE = path.join(os.tmpdir(), `serial-hub-opens-${process.pid}.json`);
 
@@ -56,23 +56,23 @@ test("list_connections: 排序、过滤与字段", async () => {
   };
   const tools = byName(manager);
 
-  const all = await invokeTool(tools.get("list_connections"), {}, null);
+  const all = await invokeTool(tools.get("list_connections"), {}, {});
   assert.equal(all.response.count, 3);
   assert.deepEqual(
     all.response.connections.map((c) => c.connection_id),
     ["stale", "serial", "fresh"],
   );
 
-  const remote = await invokeTool(tools.get("list_connections"), { transport: "remote" }, null);
+  const remote = await invokeTool(tools.get("list_connections"), { transport: "remote" }, {});
   assert.equal(remote.response.count, 2);
 
-  const byPort = await invokeTool(tools.get("list_connections"), { port: "UART2" }, null);
+  const byPort = await invokeTool(tools.get("list_connections"), { port: "UART2" }, {});
   assert.deepEqual(
     byPort.response.connections.map((c) => c.connection_id),
     ["fresh"],
   );
 
-  const stale = await invokeTool(tools.get("list_connections"), { idle_minutes: 5 }, null);
+  const stale = await invokeTool(tools.get("list_connections"), { idle_minutes: 5 }, {});
   assert.deepEqual(
     stale.response.connections.map((c) => c.connection_id),
     ["stale"],

@@ -5,10 +5,14 @@
 //   POST /api/write                复用 write 工具发数据
 //   GET  /api/stream?connection_id SSE 推送该连接的实时收发数据
 //
-// 鉴权在 sdk/http.js 统一做（Bearer token），这里只相信已授权的请求。
+// 鉴权在 mcp-kit 的 HTTP 层统一做（Bearer token），这里只相信已授权的请求。
 
 import { StringDecoder } from "node:string_decoder";
-import { invokeTool } from "./sdk/tool.js";
+import { invokeTool } from "@yhuan416/mcp-kit";
+
+// 直接用 kit 的 invokeTool：同一个解析/排队/handler 路径。
+const TOOL_CTX = { transport: "http" };
+const queueKey = (args) => args?.connection_id;
 
 const MAX_BODY = 1024 * 1024;
 const MAX_BUFFERED = 4 * 1024 * 1024;
@@ -75,11 +79,19 @@ function readJson(req, limit = MAX_BODY) {
 }
 
 function errorPayload(err) {
-  return { ok: false, error: { message: (err && err.message) || String(err) } };
+  const error = { message: (err && err.message) || String(err) };
+  // kit 的 ToolCallError 带 code/details（schema issues）；保留下来，客户端才好区分。
+  if (err && typeof err.code === "string") error.code = err.code;
+  if (err && err.details !== undefined) error.details = err.details;
+  return { ok: false, error };
 }
 
 function statusFor(err) {
-  return err && (err.name === "ZodError" || /invalid JSON|too large/.test(err.message)) ? 400 : 500;
+  if (!err) return 500;
+  // mcp-kit 的 invokeTool 用 ToolCallError(INVALID_ARGUMENT) 表达 schema 校验失败；
+  // zod 直调（旧路径）抛的是 ZodError，两者都算客户端错误。
+  if (err.name === "ZodError" || err.code === "INVALID_ARGUMENT") return 400;
+  return /invalid JSON|too large/.test(err.message || "") ? 400 : 500;
 }
 
 function formatTs(ts) {
@@ -99,14 +111,14 @@ export function createWebApi({ manager, tools, queue }) {
   async function callTool(name, args) {
     const tool = byName.get(name);
     if (!tool) throw new Error(`工具不可用: ${name}`);
-    return invokeTool(tool, args, queue);
+    return invokeTool(tool, args, TOOL_CTX, { queue, key: queueKey });
   }
 
   // 交互式终端：按键必须绕开 per-connection 队列，否则 agent 的 receive 会卡住打字。
   async function callToolNoQueue(name, args) {
     const tool = byName.get(name);
     if (!tool) throw new Error(`工具不可用: ${name}`);
-    return invokeTool(tool, args, null);
+    return invokeTool(tool, args, TOOL_CTX);
   }
 
   function stream(req, res, url) {

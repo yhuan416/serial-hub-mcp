@@ -31,12 +31,14 @@ src/tools/               MCP 工具：conn / log / profile
 src/remote/              v1 帧编解码与 host 侧客户端
 src/hub-server/          x86 serial-hub-server
 src/links/               本机串口链路
-src/sdk/                 MCP tool 注册、HTTP、结果封装
 src/web/                 网页终端（xterm）
 docker/                  MCP / hub / n100 compose 与 Dockerfile
 docs/                    协议、配置、部署、排障
 test/                    单测与 smoke
 ```
+
+MCP 内核（工具注册、结果信封、HTTP 服务、`/info`、环境与文件约定）来自
+`@yhuan416/mcp-kit`，本仓不再维护 `src/sdk`。
 
 `package.json` 的 `bin`：
 
@@ -51,8 +53,7 @@ test/                    单测与 smoke
 - v1 相关测试起进程内 hub，覆盖 HELLO、SUBSCRIBE、BATCH、ACK、GAP、resume、lease。
 - HTTP smoke 覆盖 Bearer、tools/list、service_info、`/health`。
 - Web UI smoke 覆盖静态页、SSE、`/api/input` 绕过队列。
-- Node 18 的 test runner 不提供全局 WebCrypto；`src/sdk/http.js` 会补
-  `globalThis.crypto = crypto.webcrypto`，不要删掉。
+- Node 22+ 自带全局 `crypto`，mcp-kit 的 HTTP 层不再需要 WebCrypto shim。
 
 ## CI
 
@@ -60,7 +61,7 @@ test/                    单测与 smoke
 
 1. `npm ci`
 2. `npm run lint`
-3. `npm test`（Node 18/20/22 矩阵）
+3. `npm test`（Node 22/24 矩阵）
 
 测试失败时，workflow 会把第一个 `not ok` 的用例块输出成 check-run annotation，方便在公开
 API 里定位，不需要仓库 admin 权限下载日志。
@@ -88,7 +89,7 @@ npm test
 npm run lint
 ```
 
-至少本地跑一遍 Node 18 和当前 LTS；CI 会再覆盖 18/20/22。
+至少本地跑一遍 Node 22 和当前 LTS；CI 覆盖 22/24。
 
 ### 3. 提交与 tag
 

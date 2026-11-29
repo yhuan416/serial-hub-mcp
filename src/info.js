@@ -6,7 +6,7 @@
 //
 // 页面免鉴权，因此这里只放“部署形态”信息：不读 token、不读 remotes 里的 endpoint/token。
 
-import { dirStats, formatBytes, resolvePublicUrl } from "./sdk/info-page.js";
+import { dirStats, formatBytes, resolvePublicUrl } from "@yhuan416/mcp-kit/info";
 
 const MIB = 1024 * 1024;
 const SUMMARY =

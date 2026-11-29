@@ -4,7 +4,7 @@
 // handler 统一返回 {ok:true,response}，失败 throw 由 mcp-kit 转 isError。
 import { z } from "zod";
 import { SerialPort } from "serialport";
-import { defineTool } from "../sdk/tool.js";
+import { defineTool } from "@yhuan416/mcp-kit";
 import { toBuffer, appendNewline } from "../encoding.js";
 import * as profiles from "../profiles.js";
 import { probeRemote } from "../remote/v1_connection.js";

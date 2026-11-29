@@ -1,11 +1,11 @@
 // serial-hub-server 的 /info 数据：部署 / 存储 / 限制 / 端点 / 接入步骤。
 //
-// 与 MCP 侧同一套页面骨架（src/sdk/info-page.js），但服务形态不同：
+// 与 MCP 侧同一套页面骨架（@yhuan416/mcp-kit/info），但服务形态不同：
 // 这里的主端点是一个二进制 TCP 服务（SH 帧），HTTP 只用于自描述和健康检查。
 // 页面免鉴权，因此不读 token、不展示 token 来源的具体值。
 
 import path from "node:path";
-import { dirStats, formatBytes, resolvePublicUrl } from "../sdk/info-page.js";
+import { dirStats, formatBytes, resolvePublicUrl } from "@yhuan416/mcp-kit/info";
 
 const SUMMARY = "x86 远端串口服务：把本机串口通过二进制帧（SH）暴露给 serial-hub-mcp。";
 const WILDCARD = new Set(["0.0.0.0", "::", ""]);

@@ -62,9 +62,10 @@
 | `SERIAL_HUB_MCP_HTTP_UI`              | `1`         | `0` 关闭网页调试界面                                    |
 | `SERIAL_HUB_MCP_HTTP_ALLOW_ANONYMOUS` | 未设置      | `1` 允许非回环地址无 token 启动（**危险**）             |
 
-绑定 loopback（`127.0.0.1` / `localhost` / `::1`）且端口固定时，默认只接受本机
-`Host` / `Origin`（防 DNS rebinding）。非回环地址或端口为 `0` 时不做默认限制；用主机名、
-反向代理或容器名访问时，显式设置：
+绑定 loopback（`127.0.0.1` / `localhost` / `::1`）时，默认只接受本机 `Host` / `Origin`
+（防 DNS rebinding）。**0.4.0 起这项校验作用于所有路由**——`/health`、`/info`、`/dumps`、
+`/api` 和网页界面都会检查，不再只限 `/mcp`；端口为 `0` 时会在 listen 之后按实际端口
+生成回环默认值。非回环地址不做默认限制。用主机名、反向代理或容器名访问时，显式设置：
 
 ```bash
 SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS="mcp.example.com:8787,127.0.0.1:8787" \

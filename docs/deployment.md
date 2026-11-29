@@ -39,7 +39,8 @@ SERIAL_HUB_MCP_HTTP_TOKEN="$(openssl rand -hex 32)" \
 - 绑定非回环地址但没设 token 会拒绝启动；确需匿名访问加 `--allow-anonymous` 或
   `SERIAL_HUB_MCP_HTTP_ALLOW_ANONYMOUS=1`。
 - 反向代理需要支持 SSE/流式响应，并把 `Authorization` 原样转发；不要把 `/mcp` 做成缓冲式代理。
-- 绑定 loopback 时默认只接受本机 `Host` / `Origin`（防 DNS rebinding）。用主机名、反向代理或
+- 绑定 loopback 时默认只接受本机 `Host` / `Origin`（防 DNS rebinding）。该检查覆盖所有路由
+  （含 `/health`、`/info`），所以反向代理转发时 `Host` 必须落在允许列表里。用主机名、反向代理或
   容器名访问时，设置 `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` / `_ORIGINS`，值要包含端口。
 - 可以用 `SERIAL_HUB_MCP_HTTP_TOKEN_FILE` 挂载 token 文件，避免 token 出现在 `docker inspect`
   的环境变量里。

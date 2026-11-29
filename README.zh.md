@@ -46,7 +46,7 @@ English: [README.md](README.md)
 
 ### 环境要求
 
-- Node.js >= 18（CI 覆盖 18/20/22；Docker 镜像用 Node 22）。
+- Node.js >= 22（CI 覆盖 22/24；Docker 镜像用 Node 22）。
 - Linux：把用户加进 `dialout`，否则打不开 `/dev/ttyUSB*` / `/dev/ttyACM*`。
 - 可选：Docker，用于跑 x86 `serial-hub-server`。
 
@@ -229,7 +229,7 @@ npm run smoke
 npm run smoke:http
 ```
 
-远端测试会在进程内起一个 hub。CI 跑 Node 18/20/22。
+远端测试会在进程内起一个 hub。CI 跑 Node 22/24（要求 Node 22+）。
 
 版本号、tag、Harbor 镜像和部署步骤见
 [docs/development.md](docs/development.md#发布)。
@@ -239,8 +239,8 @@ npm run smoke:http
 - 远端链路和 HTTP 都是明文，只在可信局域网、VPN 或 SSH 隧道里用。
 - 绑非回环 HTTP 地址但没设 `SERIAL_HUB_MCP_HTTP_TOKEN` 时会拒绝启动；确需匿名访问要显式加
   `--allow-anonymous` / `SERIAL_HUB_MCP_HTTP_ALLOW_ANONYMOUS=1`。
-- loopback HTTP 默认校验 `Host` / `Origin`，只接受 `127.0.0.1` / `localhost`（防 DNS rebinding）。
-  用主机名或反向代理时，通过 `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` /
+- loopback HTTP 默认校验 `Host` / `Origin`，只接受 `127.0.0.1` / `localhost`（防 DNS rebinding），
+  且覆盖所有路由（含 `/health`、`/info`）。用主机名或反向代理时，通过 `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` /
   `SERIAL_HUB_MCP_HTTP_ALLOWED_ORIGINS` 覆盖。
 - 工具返回和 `open_list` 会打码 token；`remotes.json` 推荐用 `token_env`。
 - 安全问题请私下报告，见 [SECURITY.md](SECURITY.md)。

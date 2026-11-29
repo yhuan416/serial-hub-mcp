@@ -4,7 +4,7 @@
 
 ## 1. 环境要求
 
-- Node.js >= 18（CI 覆盖 18/20/22；Docker 镜像用 Node 22）。
+- Node.js >= 22（CI 覆盖 22/24；Docker 镜像用 Node 22）。
 - Linux 上把用户加入 `dialout`：
 
   ```bash

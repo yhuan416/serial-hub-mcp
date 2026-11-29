@@ -19,9 +19,9 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { buildServer, runStdio } from "./sdk/server.js";
-import { runHttp } from "./sdk/http.js";
-import { buildServiceInfo } from "./sdk/service-info.js";
+import { buildServer, runStdio } from "@yhuan416/mcp-kit";
+import { runHttp } from "@yhuan416/mcp-kit/http";
+import { buildServiceInfo } from "@yhuan416/mcp-kit/info";
 import { buildMcpInfo } from "./info.js";
 import { loadRemotes } from "./remotes.js";
 import { createWebApi } from "./web_api.js";
@@ -195,10 +195,17 @@ tools = buildTools(manager, logRouter, {
 });
 
 // 每个 HTTP 请求一个 server（无状态），但共享同一个 manager/router/queue。
-const createServer = () => buildServer({ name: SERVICE, version: pkg.version, tools, queue });
+const createServer = () =>
+  buildServer({
+    name: SERVICE,
+    version: pkg.version,
+    tools,
+    queue,
+    key: (args) => args?.connection_id,
+  });
 
 if (httpMode) {
-  await runHttp({
+  const running = await runHttp({
     createServer,
     name: SERVICE,
     host: httpHost,
@@ -206,7 +213,7 @@ if (httpMode) {
     path: httpPath,
     healthPath: httpHealthPath,
     infoPath: httpInfoPath,
-    token: httpToken,
+    ...(httpToken ? { auth: { token: httpToken } } : { allowAnonymous: true }),
     ...(httpAllowedHosts ? { allowedHosts: httpAllowedHosts } : {}),
     ...(httpAllowedOrigins ? { allowedOrigins: httpAllowedOrigins } : {}),
     webDir: httpUiEnabled ? fileURLToPath(new URL("./web/", import.meta.url)) : undefined,
@@ -219,7 +226,18 @@ if (httpMode) {
         changelogPath: CHANGELOG_PATH,
         dynamic: () => buildMcpInfo(infoContext(req)),
       }),
-    resolveDump,
+    files: { path: "/dumps", resolve: resolveDump },
+    vendor: {
+      "/vendor/xterm.mjs": {
+        file: "vendor/xterm.mjs",
+        type: "text/javascript; charset=utf-8",
+      },
+      "/vendor/addon-fit.mjs": {
+        file: "vendor/addon-fit.mjs",
+        type: "text/javascript; charset=utf-8",
+      },
+      "/vendor/xterm.css": { file: "vendor/xterm.css", type: "text/css; charset=utf-8" },
+    },
     onShutdown: async () => {
       cacheSweep.stop();
       await manager.closeAll();
@@ -227,8 +245,11 @@ if (httpMode) {
       logStore.close?.();
     },
   });
+  process.stderr.write(
+    `[${SERVICE}] MCP server 启动（http） http://${httpHost}:${running.port}${httpPath}\n`,
+  );
 } else {
-  await runStdio(createServer(), {
+  await runStdio(createServer, {
     name: SERVICE,
     onShutdown: async () => {
       cacheSweep.stop();

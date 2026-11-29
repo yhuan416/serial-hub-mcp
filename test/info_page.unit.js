@@ -9,7 +9,7 @@ import {
   negotiateInfoFormat,
   renderInfoHtml,
   resolvePublicUrl,
-} from "../src/sdk/info-page.js";
+} from "@yhuan416/mcp-kit/info";
 import { buildMcpInfo } from "../src/info.js";
 
 const req = (headers = {}) => ({ headers });
@@ -32,9 +32,10 @@ test("/info 协商：?format 优先，其次 Accept", () => {
     negotiateInfoFormat(req({ accept: "application/json" }), new URL("http://x/info")),
     "json",
   );
+  // kit 的规则很直接：Accept 里出现 text/html 就返回 HTML。
   assert.equal(
     negotiateInfoFormat(req({ accept: "application/json, text/html" }), new URL("http://x/info")),
-    "json",
+    "html",
   );
   assert.equal(
     negotiateInfoFormat(req({ accept: "text/html, application/json" }), new URL("http://x/info")),
@@ -43,11 +44,13 @@ test("/info 协商：?format 优先，其次 Accept", () => {
   assert.equal(negotiateInfoFormat(req({}), new URL("http://x/info?format=bogus")), "json");
 });
 
-test("/info 页面：五段骨架、中文标签、HTML 转义、JSON 链接", () => {
+test("/info 页面：五段骨架、标签覆盖、HTML 转义", () => {
   const html = renderInfoHtml({
+    contract: "info/1",
     service: "demo",
     version: "1.2.3",
     summary: "示例服务",
+    labels: { runtime: "运行时" },
     deployment: { runtime: "node v22", publicUrl: "http://192.168.4.50:8788", uptimeSeconds: 90 },
     storage: { dataDir: "/data", dataDirSize: "2 个文件 · 1.5 KiB" },
     limits: { bodyBytes: "4 MiB" },
@@ -55,14 +58,21 @@ test("/info 页面：五段骨架、中文标签、HTML 转义、JSON 链接", (
     integration: { hint: "贴到客户端", snippets: [{ title: "配置", code: '{"a":"<b>"}' }] },
     changelog: "## 1.2.3\n- 新增 <info>",
   });
-  for (const section of ["部署", "存储", "限制", "端点", "接入步骤", "变更摘要"]) {
+  // 页面骨架是 kit 的固定英文段落；行标签可以用 labels 覆盖成本地语言。
+  for (const section of [
+    "Deployment",
+    "Storage",
+    "Limits",
+    "Endpoints",
+    "Integration",
+    "Changelog",
+  ]) {
     assert.ok(html.includes(section), `缺少段落 ${section}`);
   }
-  assert.ok(html.includes("运行时"), "英文键应映射成中文标签");
-  assert.ok(html.includes('href="?format=json"'));
+  assert.ok(html.includes("运行时"), "labels 应覆盖默认英文键");
+  assert.ok(html.includes("1m 30s"), "uptimeSeconds 应格式化成可读时长");
   assert.ok(html.includes("&lt;b&gt;"), "代码块必须转义");
   assert.ok(!html.includes("<b>"), "不能输出原始 HTML");
-  assert.ok(html.includes("运行 1m"));
 });
 
 test("publicUrl：PUBLIC_URL 优先，其次 Host 头，最后回环兜底", () => {
@@ -82,7 +92,7 @@ test("publicUrl：PUBLIC_URL 优先，其次 Host 头，最后回环兜底", () 
     resolvePublicUrl({ req: req({ host: "bad host/../x" }), fallback: "http://127.0.0.1:8787/" }),
     "http://127.0.0.1:8787",
   );
-  assert.equal(resolvePublicUrl({}), null);
+  assert.equal(resolvePublicUrl({}), undefined);
 });
 
 test("buildMcpInfo：stdio 模式没有 HTTP 端点，仍能自描述", () => {

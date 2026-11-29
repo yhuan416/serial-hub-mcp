@@ -12,7 +12,7 @@
 
 | 服务                 | 地址                                   | 实现                                         |
 | -------------------- | -------------------------------------- | -------------------------------------------- |
-| `serial-hub-mcp`     | `http://<host>:8787/info`（HTTP 模式） | `src/info.js` + `src/sdk/info-page.js`       |
+| `serial-hub-mcp`     | `http://<host>:8787/info`（HTTP 模式） | `src/info.js` + `@yhuan416/mcp-kit/info`     |
 | `serial-hub-server`  | `http://<host>:7000/info`（同端口）    | `src/hub-server/info.js`（首字节嗅探 HTTP）  |
 
 `serial-hub-server` 的主端口是二进制 SH 帧；连接首字节是 `GET` / `HEAD` 时按 HTTP 处理，
@@ -24,13 +24,16 @@
 
 | 段落     | 回答的问题                             | 典型字段                                                       |
 | -------- | -------------------------------------- | -------------------------------------------------------------- |
-| 部署     | 跑的什么、哪个版本、地址是什么         | runtime、platform、version、publicUrl、listen、startedAt、uptime |
-| 存储     | 数据在哪、多大、怎么淘汰               | 目录路径 + 文件数/体积、保留上限、TTL                          |
-| 限制     | 有什么硬上限、鉴权方式                 | 请求体上限、工具数、帧/环形缓冲、窗口、租约                    |
-| 端点     | 每个路径是干什么的、要不要 token       | path + auth + desc                                             |
-| 接入步骤 | 客户端配置、注册命令、验证命令（可粘贴） | MCP 配置片段、remotes.json、`curl` 验证                        |
+| Deployment（部署） | 跑的什么、哪个版本、地址是什么 | runtime、platform、version、publicUrl、listen、startedAt、uptimeSeconds |
+| Storage（存储）    | 数据在哪、多大、怎么淘汰 | 目录路径 + 文件数/体积、保留上限、TTL                          |
+| Limits（限制）     | 有什么硬上限、鉴权方式 | 请求体上限、工具数、帧/环形缓冲、窗口、租约                    |
+| Endpoints（端点）  | 每个路径是干什么的、要不要 token | path + auth + desc                                             |
+| Integration（接入）| 客户端配置、注册命令、验证命令（可粘贴） | MCP 配置片段、remotes.json、`curl` 验证                        |
 
 可选第六段：变更摘要（`changelog`，默认取最近 20 行）。
+
+页面由 `@yhuan416/mcp-kit/info` 的 `renderInfoHtml` 渲染，段落标题是固定的英文；
+行内标签可以用 `labels` 覆盖成本地语言。
 
 ## 三个约定
 
@@ -54,10 +57,12 @@
 
 ## 复用模板
 
-新服务照抄这四步（渲染函数在 `src/sdk/info-page.js`，已在仓库里）：
+新服务照抄这四步（渲染函数来自 `@yhuan416/mcp-kit/info`）：
 
 ```js
-import { dirStats, formatBytes, resolvePublicUrl } from "./info-page.js";
+import { dirStats, formatBytes, resolvePublicUrl } from "@yhuan416/mcp-kit/info";
+
+const STARTED_AT = Date.now();
 
 function buildInfo(req) {
   const publicUrl = resolvePublicUrl({
@@ -95,10 +100,12 @@ function buildInfo(req) {
 }
 ```
 
-接到 HTTP 服务上（`src/sdk/http.js` 已内置协商和页面渲染）：
+接到 HTTP 服务上（`@yhuan416/mcp-kit/http` 已内置协商和页面渲染）：
 
 ```js
-import { buildServiceInfo } from "./service-info.js";
+import { buildServiceInfo } from "@yhuan416/mcp-kit/info";
+
+const version = "1.2.3";
 
 runHttp({
   // ...

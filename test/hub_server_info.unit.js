@@ -83,9 +83,11 @@ test("hub /info：?format=html 与 Accept 协商返回可读页", async (t) => {
   const byParam = await httpGet(port, "/info?format=html");
   assert.equal(byParam.status, 200);
   assert.match(byParam.head, /content-type: text\/html/);
-  assert.ok(byParam.body.includes("部署"));
-  assert.ok(byParam.body.includes("接入步骤"));
-  assert.ok(byParam.body.includes('href="?format=json"'));
+  assert.ok(byParam.body.includes("Deployment"));
+  assert.ok(byParam.body.includes("Integration"));
+  // kit 的页面不再带 JSON 链接，但 ?format=json 仍然可用
+  const asJson = await httpGet(port, "/info?format=json");
+  assert.match(asJson.head, /content-type: application\/json/);
 
   const byAccept = await httpGet(port, "/info", { Accept: "text/html,application/xhtml+xml" });
   assert.match(byAccept.head, /content-type: text\/html/);
