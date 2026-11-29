@@ -83,7 +83,11 @@ function errorPayload(err) {
 }
 
 function statusFor(err) {
-  return err && (err.name === "ZodError" || /invalid JSON|too large/.test(err.message)) ? 400 : 500;
+  if (!err) return 500;
+  // mcp-kit 的 invokeTool 用 ToolCallError(INVALID_ARGUMENT) 表达 schema 校验失败；
+  // zod 直调（旧路径）抛的是 ZodError，两者都算客户端错误。
+  if (err.name === "ZodError" || err.code === "INVALID_ARGUMENT") return 400;
+  return /invalid JSON|too large/.test(err.message || "") ? 400 : 500;
 }
 
 function formatTs(ts) {

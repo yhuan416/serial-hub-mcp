@@ -251,7 +251,8 @@ Release steps (version bump, tags, Harbor image, deployment) are in
 - Binding a non-loopback HTTP address without `SERIAL_HUB_MCP_HTTP_TOKEN` is refused unless
   `--allow-anonymous` / `SERIAL_HUB_MCP_HTTP_ALLOW_ANONYMOUS=1` is set explicitly.
 - Loopback HTTP binds validate `Host` and `Origin` against `127.0.0.1` / `localhost` by default
-  (DNS rebinding protection). Override with `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` /
+  (DNS rebinding protection) — on every route, including `/health` and `/info`. Override with
+  `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` /
   `SERIAL_HUB_MCP_HTTP_ALLOWED_ORIGINS` when using a hostname or reverse proxy.
 - Tokens are masked in tool output and `open_list`; prefer `token_env` in `remotes.json`.
 - Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).

@@ -19,6 +19,11 @@ All notable changes to this project are documented here.
   `serial-hub-server` 的 `/info` 复用同一个渲染器。
 - 新增 `npm run conformance`：用 mcp-kit 的 `checkToolDefinitions` 检查 20 个工具的
   命名、描述、schema 与四个 annotation，当前 0 error / 0 warning。
+- **`Host` / `Origin` 校验扩展到所有路由**（此前只作用于 `/mcp`）：`/health`、`/info`、
+  `/dumps`、`/api`、网页界面都会按允许列表检查。loopback 默认仍放行 `127.0.0.1` / `localhost`；
+  反向代理或自定义主机名需要设置 `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` / `_ORIGINS`。
+- 修复 `/api/write`、`/api/dump` 参数校验失败时返回 500 的问题（mcp-kit 抛
+  `ToolCallError(INVALID_ARGUMENT)`，之前只识别 `ZodError`），现在仍是 400。
 - 工具契约、鉴权语义和路由（`/mcp`、`/health`、`/info`、`/dumps/<id>`、`/api/*`、
   网页终端）保持不变；启动日志新增一行实际监听地址（含随机端口）。
 

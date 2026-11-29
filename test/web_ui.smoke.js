@@ -55,7 +55,14 @@ function makeHub() {
     port,
     queue,
     apiHandler: createWebApi({ manager, tools, queue }),
-    createServer: () => buildServer({ name: "serial-hub-mcp", version: "test", tools, queue }),
+    createServer: () =>
+      buildServer({
+        name: "serial-hub-mcp",
+        version: "test",
+        tools,
+        queue,
+        key: (a) => a?.connection_id,
+      }),
   };
 }
 
@@ -296,5 +303,43 @@ test("Web UI: xterm 资源、终端流与 /api/input 绕过队列", { timeout: 2
     if (reader) await reader.close();
     if (ac) ac.abort();
     await closeServer(server);
+  }
+});
+
+test("Web UI: /api 参数错误映射成 400（不是 500）", { timeout: 20000 }, async () => {
+  const hub = makeHub();
+  const token = "test-token";
+  const server = createHttpServer({
+    createServer: hub.createServer,
+    path: "/mcp",
+    auth: { token },
+    webDir: WEB_DIR,
+    vendor: VENDOR,
+    apiHandler: hub.apiHandler,
+  });
+  const port = await listen(server);
+  const base = `http://127.0.0.1:${port}`;
+  const headers = { Authorization: `Bearer ${token}`, "content-type": "application/json" };
+  try {
+    // 缺必填参数：mcp-kit 的 invokeTool 抛 ToolCallError(INVALID_ARGUMENT)
+    const missing = await fetch(`${base}/api/write`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ connection_id: hub.conn.id }),
+    });
+    assert.equal(missing.status, 400);
+    const missingBody = await missing.json();
+    assert.equal(missingBody.ok, false);
+
+    // 非法 JSON 仍然是 400
+    const badJson = await fetch(`${base}/api/write`, {
+      method: "POST",
+      headers,
+      body: "{not json",
+    });
+    assert.equal(badJson.status, 400);
+  } finally {
+    await closeServer(server);
+    await hub.manager.closeAll();
   }
 });

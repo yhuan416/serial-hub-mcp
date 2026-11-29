@@ -239,8 +239,8 @@ npm run smoke:http
 - 远端链路和 HTTP 都是明文，只在可信局域网、VPN 或 SSH 隧道里用。
 - 绑非回环 HTTP 地址但没设 `SERIAL_HUB_MCP_HTTP_TOKEN` 时会拒绝启动；确需匿名访问要显式加
   `--allow-anonymous` / `SERIAL_HUB_MCP_HTTP_ALLOW_ANONYMOUS=1`。
-- loopback HTTP 默认校验 `Host` / `Origin`，只接受 `127.0.0.1` / `localhost`（防 DNS rebinding）。
-  用主机名或反向代理时，通过 `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` /
+- loopback HTTP 默认校验 `Host` / `Origin`，只接受 `127.0.0.1` / `localhost`（防 DNS rebinding），
+  且覆盖所有路由（含 `/health`、`/info`）。用主机名或反向代理时，通过 `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` /
   `SERIAL_HUB_MCP_HTTP_ALLOWED_ORIGINS` 覆盖。
 - 工具返回和 `open_list` 会打码 token；`remotes.json` 推荐用 `token_env`。
 - 安全问题请私下报告，见 [SECURITY.md](SECURITY.md)。
