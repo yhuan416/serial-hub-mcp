@@ -1,6 +1,6 @@
 // 日志类串口工具：log_query / log_stats / log_clear。绑定 LogStore。
 import { z } from "zod";
-import { defineTool } from "../sdk/tool.js";
+import { defineTool } from "@yhuan416/mcp-kit";
 import { connId } from "./conn.js";
 
 export const logTools = (logStore) => {

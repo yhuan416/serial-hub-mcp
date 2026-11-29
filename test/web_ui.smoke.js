@@ -2,8 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { fileURLToPath } from "node:url";
-import { createHttpServer } from "../src/sdk/http.js";
-import { buildServer } from "../src/sdk/server.js";
+import { createHttpServer as createHttpServerHandle } from "@yhuan416/mcp-kit/http";
+import { buildServer } from "@yhuan416/mcp-kit";
+// kit 的 createHttpServer 返回 { server, close }；测试沿用旧用法，直接拿 http.Server。
+const createHttpServer = (options) => createHttpServerHandle(options).server;
+const VENDOR = {
+  "/vendor/xterm.mjs": { file: "vendor/xterm.mjs", type: "text/javascript; charset=utf-8" },
+  "/vendor/addon-fit.mjs": {
+    file: "vendor/addon-fit.mjs",
+    type: "text/javascript; charset=utf-8",
+  },
+  "/vendor/xterm.css": { file: "vendor/xterm.css", type: "text/css; charset=utf-8" },
+};
 import { Connection, ConnectionManager } from "../src/connection.js";
 import { LogStore } from "../src/log_store.js";
 import { LogRouter } from "../src/log_router.js";
@@ -108,8 +118,9 @@ test("Web UI: 静态页、鉴权、连接列表、SSE 与写串口", { timeout: 
   const server = createHttpServer({
     createServer: hub.createServer,
     path: "/mcp",
-    token,
+    auth: { token },
     webDir: WEB_DIR,
+    vendor: VENDOR,
     apiHandler: hub.apiHandler,
   });
   const port = await listen(server);
@@ -222,8 +233,9 @@ test("Web UI: xterm 资源、终端流与 /api/input 绕过队列", { timeout: 2
   const server = createHttpServer({
     createServer: hub.createServer,
     path: "/mcp",
-    token,
+    auth: { token },
     webDir: WEB_DIR,
+    vendor: VENDOR,
     apiHandler: hub.apiHandler,
   });
   const port = await listen(server);

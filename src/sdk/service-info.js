@@ -8,7 +8,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
-import { defineTool } from "./tool.js";
+import { defineTool } from "@yhuan416/mcp-kit";
 
 export function buildServiceInfo(opts = {}) {
   const {

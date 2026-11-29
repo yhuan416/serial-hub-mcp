@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import net from "node:net";
-import { createHttpServer } from "../src/sdk/http.js";
-import { buildServer } from "../src/sdk/server.js";
+import { createHttpServer as createHttpServerHandle } from "@yhuan416/mcp-kit/http";
+import { buildServer } from "@yhuan416/mcp-kit";
+// kit 的 createHttpServer 返回 { server, close }；测试沿用旧用法，直接拿 http.Server。
+const createHttpServer = (options) => createHttpServerHandle(options).server;
 
 function freePort() {
   return new Promise((resolve, reject) => {

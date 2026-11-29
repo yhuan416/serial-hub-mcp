@@ -1,6 +1,6 @@
 // profile 工具：profile_list / profile_save / profile_delete。
 import { z } from "zod";
-import { defineTool } from "../sdk/tool.js";
+import { defineTool } from "@yhuan416/mcp-kit";
 import * as profiles from "../profiles.js";
 
 function maskToken(p) {

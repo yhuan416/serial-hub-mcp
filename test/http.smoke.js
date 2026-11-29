@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { createHttpServer } from "../src/sdk/http.js";
-import { buildServer } from "../src/sdk/server.js";
+import { createHttpServer as createHttpServerHandle } from "@yhuan416/mcp-kit/http";
+import { buildServer } from "@yhuan416/mcp-kit";
+// kit 的 createHttpServer 返回 { server, close }；测试沿用旧用法，直接拿 http.Server。
+const createHttpServer = (options) => createHttpServerHandle(options).server;
 import { buildServiceInfo } from "../src/sdk/service-info.js";
 import { ConnectionManager } from "../src/connection.js";
 import { LogStore } from "../src/log_store.js";
@@ -49,7 +51,7 @@ test(
     const server = createHttpServer({
       createServer: hub.createServer,
       path: "/mcp",
-      token,
+      auth: { token },
       health: { ok: true, service: "serial-hub-mcp" },
       info: buildServiceInfo({
         service: "serial-hub-mcp",
@@ -104,8 +106,8 @@ test("HTTP: GET /dumps/<file_id> 鉴权下载，拒绝穿越", { timeout: 20000 
   const server = createHttpServer({
     createServer: hub.createServer,
     path: "/mcp",
-    token,
-    resolveDump,
+    auth: { token },
+    files: { path: "/dumps", resolve: resolveDump },
   });
   const port = await listen(server);
   const { file_id, file } = allocDumpFile("dump");

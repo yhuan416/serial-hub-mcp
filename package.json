@@ -48,7 +48,10 @@
     "test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=report.xml"
   },
   "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@yhuan416/mcp-kit": "^0.2.1",
     "better-sqlite3": "^11.10.0",
     "serialport": "^13.0.0",
     "zod": "^4.6.7"
