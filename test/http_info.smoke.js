@@ -7,7 +7,7 @@ import path from "node:path";
 import { createHttpServer as createHttpServerHandle } from "@yhuan416/mcp-kit/http";
 // kit 的 createHttpServer 返回 { server, close }；测试沿用旧用法，直接拿 http.Server。
 const createHttpServer = (options) => createHttpServerHandle(options).server;
-import { buildServiceInfo } from "../src/sdk/service-info.js";
+import { buildServiceInfo } from "@yhuan416/mcp-kit/info";
 import { buildMcpInfo } from "../src/info.js";
 
 async function listen(server) {

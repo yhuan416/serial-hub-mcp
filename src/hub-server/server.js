@@ -7,7 +7,7 @@ import path from "node:path";
 import { PortManager } from "./ports.js";
 import { isV1Magic, V1Connection } from "./v1.js";
 import { buildHubInfo } from "./info.js";
-import { negotiateInfoFormat, renderInfoHtml } from "../sdk/info-page.js";
+import { negotiateInfoFormat, renderInfoHtml } from "@yhuan416/mcp-kit/info";
 
 const HTTP_MAX_HEADER = 16 * 1024;
 const HTTP_REASONS = {

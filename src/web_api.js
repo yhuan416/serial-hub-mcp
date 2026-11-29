@@ -5,7 +5,7 @@
 //   POST /api/write                复用 write 工具发数据
 //   GET  /api/stream?connection_id SSE 推送该连接的实时收发数据
 //
-// 鉴权在 sdk/http.js 统一做（Bearer token），这里只相信已授权的请求。
+// 鉴权在 mcp-kit 的 HTTP 层统一做（Bearer token），这里只相信已授权的请求。
 
 import { StringDecoder } from "node:string_decoder";
 import { invokeTool } from "@yhuan416/mcp-kit";

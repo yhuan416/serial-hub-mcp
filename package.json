@@ -45,11 +45,11 @@
     "lint": "eslint . && npm run format:check",
     "format": "prettier --write \"src/**/*.{js,mjs,cjs}\" \"test/**/*.{js,mjs,cjs}\" \"test-utils/**/*.{js,mjs,cjs}\" --no-error-on-unmatched-pattern",
     "format:check": "prettier --check \"src/**/*.{js,mjs,cjs}\" \"test/**/*.{js,mjs,cjs}\" \"test-utils/**/*.{js,mjs,cjs}\" --no-error-on-unmatched-pattern",
-    "test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=report.xml"
+    "test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=report.xml",
+    "conformance": "node scripts/conformance.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "^2.1.2",
-    "@modelcontextprotocol/sdk": "^1.30.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "@yhuan416/mcp-kit": "^0.2.1",
     "better-sqlite3": "^11.10.0",
@@ -58,6 +58,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@modelcontextprotocol/client": "^2.4.0",
     "eslint": "^9.39.5",
     "globals": "^15.15.0",
     "prettier": "^3.9.10"

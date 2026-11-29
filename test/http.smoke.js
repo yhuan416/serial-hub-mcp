@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createHttpServer as createHttpServerHandle } from "@yhuan416/mcp-kit/http";
 import { buildServer } from "@yhuan416/mcp-kit";
 // kit 的 createHttpServer 返回 { server, close }；测试沿用旧用法，直接拿 http.Server。
 const createHttpServer = (options) => createHttpServerHandle(options).server;
-import { buildServiceInfo } from "../src/sdk/service-info.js";
+import { buildServiceInfo } from "@yhuan416/mcp-kit/info";
 import { ConnectionManager } from "../src/connection.js";
 import { LogStore } from "../src/log_store.js";
 import { LogRouter } from "../src/log_router.js";

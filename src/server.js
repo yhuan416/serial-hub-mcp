@@ -21,7 +21,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { buildServer, runStdio } from "@yhuan416/mcp-kit";
 import { runHttp } from "@yhuan416/mcp-kit/http";
-import { buildServiceInfo } from "./sdk/service-info.js";
+import { buildServiceInfo } from "@yhuan416/mcp-kit/info";
 import { buildMcpInfo } from "./info.js";
 import { loadRemotes } from "./remotes.js";
 import { createWebApi } from "./web_api.js";

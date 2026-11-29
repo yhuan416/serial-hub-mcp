@@ -1,6 +1,6 @@
-// 测试用最小 MCP 客户端：用官方 SDK 的 Client + StdioClientTransport 驱动本仓 server。
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+// 测试用最小 MCP 客户端：用官方 v2 Client + StdioClientTransport 驱动本仓 server。
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 export class MCPClient {
   constructor(command, args = [], options = {}) {
