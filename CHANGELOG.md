@@ -11,8 +11,10 @@ All notable changes to this project are documented here.
 - **MCP SDK v2**：从 `@modelcontextprotocol/sdk` v1 迁到 `@modelcontextprotocol/server`
   + `@modelcontextprotocol/node` v2（经 mcp-kit 使用）；测试客户端改用
   `@modelcontextprotocol/client`。
-- **要求 Node 22+**：`engines` 提升到 `>=22`；`better-sqlite3` 升到 13（修复 Node 24 下
-  原生模块析构断言导致的进程崩溃）；CI 矩阵改为 22/24。
+- **要求 Node 22+**：`engines` 提升到 `>=22`；`better-sqlite3` 升到 12.11（修复 Node 24 下
+  原生模块析构断言导致的进程崩溃；该版本 Node 22/24 都有预编译二进制，Docker 构建不需要
+  现场编译；13.x 没有对应预编译包，在 `node:22-trixie-slim` 里会退化成 node-gyp 源码编译，
+  首次构建从约 2 分钟变成约 27 分钟）；CI 矩阵改为 22/24。
 - `/info` 页面改由 mcp-kit 渲染：段落标题固定为英文（Deployment / Storage / Limits /
   Endpoints / Integration），不再带 JSON 切换链接；`?format=json`、Accept 协商和 JSON
   字段不变。协商规则略变粗：`Accept` 里出现 `text/html` 就返回页面。
