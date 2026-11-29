@@ -79,7 +79,11 @@ function readJson(req, limit = MAX_BODY) {
 }
 
 function errorPayload(err) {
-  return { ok: false, error: { message: (err && err.message) || String(err) } };
+  const error = { message: (err && err.message) || String(err) };
+  // kit 的 ToolCallError 带 code/details（schema issues）；保留下来，客户端才好区分。
+  if (err && typeof err.code === "string") error.code = err.code;
+  if (err && err.details !== undefined) error.details = err.details;
+  return { ok: false, error };
 }
 
 function statusFor(err) {

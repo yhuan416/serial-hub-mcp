@@ -62,6 +62,8 @@
 ```js
 import { dirStats, formatBytes, resolvePublicUrl } from "@yhuan416/mcp-kit/info";
 
+const STARTED_AT = Date.now();
+
 function buildInfo(req) {
   const publicUrl = resolvePublicUrl({
     envUrl: process.env.MY_SERVICE_PUBLIC_URL,
@@ -102,6 +104,8 @@ function buildInfo(req) {
 
 ```js
 import { buildServiceInfo } from "@yhuan416/mcp-kit/info";
+
+const version = "1.2.3";
 
 runHttp({
   // ...

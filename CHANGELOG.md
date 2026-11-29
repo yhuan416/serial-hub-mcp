@@ -24,8 +24,13 @@ All notable changes to this project are documented here.
   反向代理或自定义主机名需要设置 `SERIAL_HUB_MCP_HTTP_ALLOWED_HOSTS` / `_ORIGINS`。
 - 修复 `/api/write`、`/api/dump` 参数校验失败时返回 500 的问题（mcp-kit 抛
   `ToolCallError(INVALID_ARGUMENT)`，之前只识别 `ZodError`），现在仍是 400。
-- 工具契约、鉴权语义和路由（`/mcp`、`/health`、`/info`、`/dumps/<id>`、`/api/*`、
-  网页终端）保持不变；启动日志新增一行实际监听地址（含随机端口）。
+- 工具集合、名称、参数 schema、annotations 与路由（`/mcp`、`/health`、`/info`、
+  `/dumps/<id>`、`/api/*`、网页终端）保持不变，但迁移带来几处可见差异：
+  `inputSchema` 的 `$schema` 指向 2020-12（MCP SDK v2）；`service_info` 的描述文本改为
+  mcp-kit 的英文默认值；工具错误的 envelope 增加 `error.code`（如 `INTERNAL` /
+  `INVALID_ARGUMENT`）与 `details`；`/api/*`、`/dumps` 的 401 响应体改为
+  `{ok:false,error:{code,message}}`（状态码不变）。
+- 启动日志新增一行实际监听地址（含随机端口）。
 
 ## 0.3.4 — 2026-11-24
 
