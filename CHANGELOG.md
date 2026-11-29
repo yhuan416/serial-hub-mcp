@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 0.4.0 — 2026-11-29
+
+- **基座换新**：MCP 内核改用 `@yhuan416/mcp-kit`（工具注册、结果信封、HTTP 服务、
+  `/info`、环境与文件下载约定），删除仓库内的 `src/sdk`（约 840 行）。
+- **MCP SDK v2**：从 `@modelcontextprotocol/sdk` v1 迁到 `@modelcontextprotocol/server`
+  + `@modelcontextprotocol/node` v2（经 mcp-kit 使用）；测试客户端改用
+  `@modelcontextprotocol/client`。
+- **要求 Node 22+**：`engines` 提升到 `>=22`；`better-sqlite3` 升到 13（修复 Node 24 下
+  原生模块析构断言导致的进程崩溃）；CI 矩阵改为 22/24。
+- `/info` 页面改由 mcp-kit 渲染：段落标题固定为英文（Deployment / Storage / Limits /
+  Endpoints / Integration），不再带 JSON 切换链接；`?format=json`、Accept 协商和 JSON
+  字段不变。协商规则略变粗：`Accept` 里出现 `text/html` 就返回页面。
+  `serial-hub-server` 的 `/info` 复用同一个渲染器。
+- 新增 `npm run conformance`：用 mcp-kit 的 `checkToolDefinitions` 检查 20 个工具的
+  命名、描述、schema 与四个 annotation，当前 0 error / 0 warning。
+- 工具契约、鉴权语义和路由（`/mcp`、`/health`、`/info`、`/dumps/<id>`、`/api/*`、
+  网页终端）保持不变；启动日志新增一行实际监听地址（含随机端口）。
+
 ## 0.3.4 — 2026-11-24
 
 - `/info` 升级为**服务自描述页**：同一路径两种表示（默认 JSON；`?format=html` 或浏览器

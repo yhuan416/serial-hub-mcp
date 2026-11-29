@@ -46,7 +46,7 @@ English: [README.md](README.md)
 
 ### 环境要求
 
-- Node.js >= 18（CI 覆盖 18/20/22；Docker 镜像用 Node 22）。
+- Node.js >= 22（CI 覆盖 22/24；Docker 镜像用 Node 22）。
 - Linux：把用户加进 `dialout`，否则打不开 `/dev/ttyUSB*` / `/dev/ttyACM*`。
 - 可选：Docker，用于跑 x86 `serial-hub-server`。
 
@@ -229,7 +229,7 @@ npm run smoke
 npm run smoke:http
 ```
 
-远端测试会在进程内起一个 hub。CI 跑 Node 18/20/22。
+远端测试会在进程内起一个 hub。CI 跑 Node 22/24（要求 Node 22+）。
 
 版本号、tag、Harbor 镜像和部署步骤见
 [docs/development.md](docs/development.md#发布)。

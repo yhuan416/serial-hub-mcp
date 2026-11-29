@@ -53,7 +53,7 @@ assigns log sequence numbers, and keeps the raw hex as the source of truth.
 
 ### Requirements
 
-- Node.js >= 18 (CI covers 18/20/22; the Docker image uses Node 22).
+- Node.js >= 22 (CI covers 22 and 24; the Docker image uses Node 22).
 - Linux: add your user to `dialout` for `/dev/ttyUSB*` / `/dev/ttyACM*`.
 - Optional: Docker for the x86 `serial-hub-server`.
 
@@ -240,7 +240,7 @@ npm run smoke
 npm run smoke:http
 ```
 
-Remote tests start an in-process hub. CI runs Node 18, 20, and 22.
+Remote tests start an in-process hub. CI runs Node 22 and 24 (Node 22+ is required).
 
 Release steps (version bump, tags, Harbor image, deployment) are in
 [docs/development.md](docs/development.md#发布).
